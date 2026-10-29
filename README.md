@@ -1,0 +1,168 @@
+# G95NC Switcher
+
+One click in the Mac menu bar switches a **Samsung Odyssey Neo G9 57"** (model G95NC) between your
+Mac in split screen and your PC full screen. No reaching for the joystick on the back of the monitor.
+
+It sends standard monitor-control commands (DDC/CI) from the Mac over an HDMI cable, using
+[BetterDisplay](https://github.com/waydabber/BetterDisplay)'s command-line tool, and shows a small
+icon in the menu bar with [SwiftBar](https://github.com/swiftbar/SwiftBar).
+
+| Mode | What the monitor shows (default wiring) |
+|---|---|
+| **Work** | Split screen (PBP): left = HDMI 1 (Mac through a dock), right = HDMI 2 (Mac, direct cable) |
+| **Personal** | Full screen DisplayPort (the PC) |
+| **Mixed** | Split screen: left = DisplayPort (PC), right = HDMI 1 (Mac through the dock) |
+| **Toggle** | Personal → Work, anything else → Personal |
+
+Each switch takes **15–20 seconds**: the monitor re-syncs, and macOS drops and re-adds the display.
+The script reads the result back from the monitor and retries once if it didn't take.
+
+Your wiring can be different. Tell the script which input is which in `~/.config/g95nc.conf`
+(see [Configuration](#configuration)).
+
+## What you need
+
+- **Monitor:** Samsung Odyssey Neo G9 57" (G95NC / LS57CG95x).
+  - The split screen needs **firmware 1009.2** or later. On 1008.2 the monitor ignores the split-screen
+    commands; single-input switching still works (set `G95NC_WORK_MODE=single`).
+    See [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md#firmware).
+- **A Mac** with a **direct** cable to the monitor (USB-C/Thunderbolt to HDMI). Docks usually block
+  DDC, so a Mac that only reaches the monitor through a dock can't send commands.
+- **BetterDisplay** (app) and **betterdisplaycli**, plus **SwiftBar** for the menu bar.
+  The installer gets all three with Homebrew.
+- A PC (or anything) on another input. It doesn't need any software: the Mac does all the switching.
+
+Tested with: firmware 1008.2 and 1009.2, BetterDisplay 4.3.6, an Apple silicon MacBook Pro,
+a Windows PC on DisplayPort. Intel Macs should work (it's all shell scripts) but haven't been tested.
+
+## Quick start
+
+1. Get the files into a permanent folder (not Downloads: the installer refuses temporary places), then
+   open Terminal in it. With git:
+
+   ```bash
+   mkdir -p ~/Applications && git clone https://github.com/tdk1007/g95nc-switcher.git ~/Applications/g95nc-switcher
+   ```
+
+   ```bash
+   cd ~/Applications/g95nc-switcher
+   ```
+
+   Or download the zip from the Releases page, unzip it, move the folder to `~/Applications`, and
+   `cd` into it. All commands below run from that folder.
+2. If your wiring isn't HDMI 1 = dock, HDMI 2 = direct cable, DisplayPort = PC, set up the config first:
+
+   ```bash
+   mkdir -p ~/.config && cp mac/g95nc.conf.example ~/.config/g95nc.conf && open -e ~/.config/g95nc.conf
+   ```
+
+3. Preview, then run the installer:
+
+   ```bash
+   mac/install.sh --dry-run
+   ```
+
+   ```bash
+   mac/install.sh
+   ```
+
+   It installs the apps, adds the menu bar icon, starts SwiftBar at login, builds a one-click
+   `~/Applications/G9 Toggle.app`, and ends with `g95nc.sh status`, which only reads from the monitor.
+4. Click the menu bar icon and pick **Work**, **Personal**, **Mixed** or **Toggle**.
+
+Step by step, including uninstall: [docs/SETUP-mac.md](docs/SETUP-mac.md).
+
+## Using it
+
+- **Menu bar icon:** laptop = Work, desktop = Personal, split rectangle = Mixed, warning = the monitor
+  didn't answer. It refreshes every 10 minutes and after every click.
+- **One click / Spotlight:** `G9 Toggle.app` in `~/Applications` runs Toggle. Drag it to the Dock if you like.
+- **Terminal:**
+
+  ```bash
+  mac/g95nc.sh status
+  ```
+
+  Commands: `toggle`, `work`, `personal`, `mixed`, `status`, `mode`, `config`, `labels`, `tag`,
+  `get <vcp>`, `set <vcp> <value>`. `config` and `labels` (the menu text) don't touch the monitor.
+- **Log:** `~/Library/Logs/g95nc.log`. Failures also show a macOS notification.
+
+## Configuration
+
+Settings live in `~/.config/g95nc.conf` (a shell file of `NAME=value` lines) or environment variables.
+Inputs are `hdmi1`, `hdmi2`, `hdmi3` or `dp`. Start from [mac/g95nc.conf.example](mac/g95nc.conf.example).
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `G95NC_DIRECT` | `hdmi2` | The Mac's direct cable. All commands go out over it. |
+| `G95NC_DOCK` | `hdmi1` | The Mac's second connection (e.g. a dock). Empty = none, and Work becomes full screen. |
+| `G95NC_PC` | `dp` | The other computer. |
+| `G95NC_WORK_MODE` | `pbp` (`single` with no dock) | `pbp` = split (firmware 1009.2+), `single` = the direct cable full screen. |
+| `G95NC_WORK_LEFT` / `_RIGHT` | dock / direct | Work's panes, if you want them placed differently. |
+| `G95NC_MIXED_LEFT` / `_RIGHT` | PC / dock | Mixed's panes. |
+| `G95NC_WORK_INPUT` | direct | Work input in `single` mode. |
+| `G95NC_PERSONAL_INPUT` | PC | Personal's input. |
+
+Advanced: `G95NC_SETTLE` (seconds after a pane change, default 4), `G95NC_FEATURE` (`ddc` or `ddcAlt`),
+`G95NC_TAG` (pin a BetterDisplay tagID), `G95NC_NOTIFY=0` (no notifications), `G95NC_LOG`, `G95NC_CONFIG`
+(another config file), `BETTERDISPLAYCLI` (path to the CLI; found in `PATH`, `/usr/local/bin` or
+`/opt/homebrew/bin` otherwise). The menu bar plugin takes `G95NC_SCRIPT` to point at another `g95nc.sh`.
+
+Full-screen switching to **HDMI 3** needs a raw input code (`G95NC_PERSONAL_INPUT=0x..`), because its
+code hasn't been verified on this monitor. HDMI 3 works as a split-screen pane.
+
+## FAQ
+
+**Can the PC switch the monitor instead?** Not yet. On the tested setup, DDC over DisplayPort 2.1 got no
+reply from the PC. DisplayPort 1.4 works but limits the PC to 120 Hz. That's why the Mac sends the
+commands. The probe scripts in [windows/](windows/README.md) are a starting point.
+
+**Why no picture-in-picture (PIP)?** Once PIP has been used, the monitor's "turn on split" command brings
+PIP back instead of side-by-side, and no DDC command gets from PIP to side-by-side. If Work says
+"Monitor remembered PIP", turn on PBP once with the joystick. See
+[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+
+**Can I use keyboard shortcuts?** For full-screen inputs, yes, without this script: BetterDisplay can
+bind input changes to hotkeys (Settings → Keyboard). Its input list shows this monitor's codes under
+odd names: "DisplayPort 1" (15) is DisplayPort, "Composite 1 (Legacy)" (5) is HDMI 1 and
+"Composite 2 (Legacy)" (6) is HDMI 2. Splits still need this script.
+
+**Does it work with m1ddc or Lunar?** Not currently; it talks to `betterdisplaycli` only. A pull request
+that adds another backend is welcome.
+
+**Other Samsung monitors?** The split-screen codes (`0xE2`, `0xE3`) are specific to this model and
+firmware. The input switch (`0x60`) is standard, but the values differ between monitors.
+
+## More
+
+- [docs/SETUP-mac.md](docs/SETUP-mac.md): install, menu bar, moving the folder, uninstall
+- [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md): the DDC codes, firmware differences, design choices
+- [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md): no reply, PIP memory, cables, timings
+- [windows/README.md](windows/README.md): experimental PC-side probe scripts
+- [CHANGELOG.md](CHANGELOG.md)
+
+## Development
+
+`tests/run.sh` runs the switcher against a simulated monitor (`tests/mock-betterdisplaycli`) and checks
+every command it would send. It needs no monitor and doesn't start BetterDisplay.
+
+```bash
+tests/run.sh
+```
+
+After an intended behavior change, `tests/run.sh --update` rewrites `tests/expected.txt`; review the diff.
+Please run `shellcheck mac/*.sh mac/swiftbar/*.sh tests/*.sh` too.
+
+## Credits
+
+The split-screen codes (`0xE2` layout, `0xE3` pane source) were decoded by
+[mwd102/g95nc-ddc](https://github.com/mwd102/g95nc-ddc), whose issue tracker also documents the
+firmware 1008.2 vs 1009.2 difference. [ema987/g95nc-ddc-app](https://github.com/ema987/g95nc-ddc-app)
+is another app built on them. Thanks to [BetterDisplay](https://github.com/waydabber/BetterDisplay) and
+[SwiftBar](https://github.com/swiftbar/SwiftBar).
+
+Not affiliated with Samsung. Use at your own risk.
+
+## License
+
+[MIT](LICENSE)

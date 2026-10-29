@@ -1,0 +1,120 @@
+## personal->work
+set 0xE2=0x0001
+set 0xE3=0x0000
+exit 0, end: TAG=21 LAYOUT=0x3901 MAIN=0 LEFT=0 RIGHT=1
+
+## personal->toggle
+set 0xE2=0x0001
+set 0xE3=0x0000
+exit 0, end: TAG=21 LAYOUT=0x3901 MAIN=0 LEFT=0 RIGHT=1
+
+## personal->mixed
+set 0xE2=0x0001
+set 0xE3=0x0100
+exit 0, end: TAG=21 LAYOUT=0x3901 MAIN=16 LEFT=16 RIGHT=0
+
+## work->personal
+set 0xE2=0x0000
+set 0x60=0x000F
+exit 0, end: TAG=17 LAYOUT=0x3900 MAIN=16 LEFT=16 RIGHT=1
+
+## work->toggle
+set 0xE2=0x0000
+set 0x60=0x000F
+exit 0, end: TAG=17 LAYOUT=0x3900 MAIN=16 LEFT=16 RIGHT=1
+
+## work->mixed
+set 0xE3=0x0010
+set 0xE3=0x0100
+exit 0, end: TAG=16 LAYOUT=0x3901 MAIN=16 LEFT=16 RIGHT=0
+
+## work->work
+exit 0, end: TAG=16 LAYOUT=0x3901 MAIN=0 LEFT=0 RIGHT=1
+
+## mixed->work
+set 0xE3=0x0101
+set 0xE3=0x0000
+exit 0, end: TAG=16 LAYOUT=0x3901 MAIN=0 LEFT=0 RIGHT=1
+
+## mixed->personal
+set 0xE2=0x0000
+exit 0, end: TAG=17 LAYOUT=0x3900 MAIN=16 LEFT=16 RIGHT=0
+
+## mixed->toggle
+set 0xE2=0x0000
+exit 0, end: TAG=17 LAYOUT=0x3900 MAIN=16 LEFT=16 RIGHT=0
+
+## single: personal->work
+set 0x60=0x0006
+exit 0, end: TAG=20 LAYOUT=0x3900 MAIN=1 LEFT=1 RIGHT=1
+
+## single: hdmi2->personal
+set 0x60=0x000F
+exit 0, end: TAG=20 LAYOUT=0x3900 MAIN=16 LEFT=16 RIGHT=0
+
+## remembers PIP->work
+set 0xE2=0x0001
+set 0xE2=0x0000
+fail: Monitor remembered PIP. Turn on PBP (side by side) once with the joystick, then retry Work.
+exit 1, end: TAG=22 LAYOUT=0x390E MAIN=16 LEFT=16 RIGHT=1
+
+## status personal
+out: tagID:  20
+out: input:  DisplayPort (PC)
+out: layout: single (0x3900)
+out: mode:   personal
+out: work:   pbp
+exit 0, end: TAG=20 LAYOUT=0x3900 MAIN=16 LEFT=16 RIGHT=1
+
+## status work
+out: tagID:  16
+out: input:  HDMI 1 (dock)
+out: layout: PBP (0x3901)
+out: panes:  left HDMI 1, right HDMI 2
+out: mode:   work
+out: work:   pbp
+exit 0, end: TAG=16 LAYOUT=0x3901 MAIN=0 LEFT=0 RIGHT=1
+
+## status mixed
+out: tagID:  16
+out: input:  DisplayPort (PC)
+out: layout: PBP (0x3901)
+out: panes:  left DisplayPort, right HDMI 1
+out: mode:   mixed
+out: work:   pbp
+exit 0, end: TAG=16 LAYOUT=0x3901 MAIN=16 LEFT=16 RIGHT=0
+
+## mode mixed
+out: mixed
+exit 0, end: TAG=16 LAYOUT=0x3901 MAIN=16 LEFT=16 RIGHT=0
+
+## custom panes hdmi2 left, hdmi1 right
+set 0xE2=0x0001
+set 0xE3=0x0100
+set 0xE3=0x0001
+exit 0, end: TAG=21 LAYOUT=0x3901 MAIN=1 LEFT=1 RIGHT=0
+
+## raw E3 values still accepted
+set 0xE2=0x0001
+set 0xE3=0x0100
+set 0xE3=0x0001
+exit 0, end: TAG=21 LAYOUT=0x3901 MAIN=1 LEFT=1 RIGHT=0
+
+## no dock: work is the direct cable full screen
+set 0x60=0x0006
+exit 0, end: TAG=20 LAYOUT=0x3900 MAIN=1 LEFT=1 RIGHT=1
+
+## rewired: direct hdmi1, dock hdmi2
+set 0xE2=0x0001
+set 0xE3=0x0100
+set 0xE3=0x0001
+exit 0, end: TAG=21 LAYOUT=0x3901 MAIN=1 LEFT=1 RIGHT=0
+
+## bad setting stops before any write
+fail: G95NC_PC=vga isn't an input (use hdmi1, hdmi2, hdmi3 or dp)
+exit 1, end: TAG=20 LAYOUT=0x3900 MAIN=16 LEFT=16 RIGHT=1
+
+## hdmi3 full screen needs a raw code
+fail: G95NC_PERSONAL_INPUT=hdmi3: the full-screen code for that input isn't known; set a raw 0x60 value
+exit 1, end: TAG=20 LAYOUT=0x3900 MAIN=16 LEFT=16 RIGHT=1
+

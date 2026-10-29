@@ -1,0 +1,30 @@
+# G95NC Switcher settings. Copy to ~/.config/g95nc.conf and change what differs from your setup.
+# Every line is optional; the values shown are the defaults. Inputs: hdmi1, hdmi2, hdmi3, dp.
+# Check the result with: mac/g95nc.sh config   (doesn't talk to the monitor)
+
+# Your wiring.
+# The Mac's direct cable (USB-C/Thunderbolt to HDMI, straight to the monitor). All commands go out over it.
+G95NC_DIRECT=hdmi2
+# The Mac's second connection, e.g. through a dock (docks usually block DDC, so it's never used for
+# commands). Leave empty (G95NC_DOCK=) if the Mac has only one cable; Work then defaults to full screen.
+G95NC_DOCK=hdmi1
+# The other computer (the "Personal" side).
+G95NC_PC=dp
+
+# Work mode: pbp = side-by-side split (needs firmware 1009.2 or later), single = one input full screen.
+# G95NC_WORK_MODE=pbp
+
+# Pane placement, if the defaults built from your wiring aren't what you want.
+# G95NC_WORK_LEFT=hdmi1      # default: the dock (or the direct cable if there's no dock)
+# G95NC_WORK_RIGHT=hdmi2     # default: the direct cable
+# G95NC_MIXED_LEFT=dp        # default: the PC
+# G95NC_MIXED_RIGHT=hdmi1    # default: the dock (or the direct cable)
+# G95NC_WORK_INPUT=hdmi2     # single mode only; default: the direct cable
+# G95NC_PERSONAL_INPUT=dp    # default: the PC
+
+# Advanced.
+# G95NC_SETTLE=4             # seconds to wait after each pane change
+# G95NC_FEATURE=ddc          # BetterDisplay DDC method: ddc or ddcAlt
+# G95NC_TAG=                 # pin a BetterDisplay tagID instead of auto-detecting it
+# G95NC_NOTIFY=1             # 0 = no macOS notifications
+# G95NC_LOG="$HOME/Library/Logs/g95nc.log"

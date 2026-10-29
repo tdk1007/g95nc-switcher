@@ -1,0 +1,69 @@
+#!/bin/bash
+# Stand-in for betterdisplaycli that simulates a G95NC on firmware 1009.2, so g95nc.sh can be tested
+# without a monitor. State lives in $MOCK_DIR/state (shell variables); every write is appended to
+# $MOCK_DIR/writes. Sources use the E3 numbering: 0 HDMI 1, 1 HDMI 2, 2 HDMI 3, 16 DisplayPort.
+#   TAG      tagID of the connection that answers DDC (the dock's connection, TAG+100, never answers)
+#   LAYOUT   E2 status: 0x3900 single, 0x390E single (last used PIP), 0x3901 PBP, 0x390F PIP
+#   MAIN     full-screen source; LEFT / RIGHT pane sources (LEFT follows MAIN)
+#   LASTPIP  1 = the monitor remembers PIP, so E2=0x01 brings PIP back
+
+set -u
+: "${MOCK_DIR:?set MOCK_DIR}"
+# shellcheck source=/dev/null
+. "$MOCK_DIR/state"
+
+save() {
+  printf 'TAG=%s\nLAYOUT=0x%04X\nMAIN=%s\nLEFT=%s\nRIGHT=%s\nLASTPIP=%s\n' \
+    "$TAG" "$LAYOUT" "$MAIN" "$LEFT" "$RIGHT" "$LASTPIP" > "$MOCK_DIR/state"
+}
+
+arg() { local a; for a in "${@:2}"; do case "$a" in "--$1="*) echo "${a#*=}" ;; esac; done; }
+
+split() { [ $(( LAYOUT & 0xFF )) -ge 1 ] && [ $(( LAYOUT & 0xFF )) -le 9 ]; }
+
+# 0x60 read codes on 1009.2: HDMI 1 0x11, HDMI 2 0x12, DP 0x0F.
+input_read() { case "$1" in 0) echo 17 ;; 1) echo 18 ;; 16) echo 15 ;; *) echo 0 ;; esac; }
+
+cmd="$1"; shift
+if [ "$cmd" = get ] && [[ " $* " == *" --identifiers "* ]]; then
+  printf '[{\n  "name" : "Odyssey G95NC (1)",\n  "tagID" : "%s"\n},{\n  "name" : "Odyssey G95NC (2)",\n  "tagID" : "%s"\n},{\n  "name" : "Built-in Display",\n  "tagID" : "1"\n}]\n' \
+    $(( TAG + 100 )) "$TAG"
+  exit 0
+fi
+
+tag="$(arg tagID "$@")"; vcp=$(( $(arg vcp "$@") ))
+if [ "$tag" != "$TAG" ]; then echo "Failed."; exit 1; fi
+
+case "$cmd" in
+  get)
+    case "$vcp" in
+      $(( 0x60 ))) if split; then input_read "$LEFT"; else input_read "$MAIN"; fi ;;
+      $(( 0xE2 ))) echo $(( LAYOUT )) ;;
+      $(( 0xE3 ))) echo $(( (LEFT << 8) | RIGHT )) ;;
+      *) echo "Failed." ;;
+    esac
+    ;;
+  set)
+    value=$(( $(arg value "$@") ))
+    printf 'set 0x%02X=0x%04X\n' "$vcp" "$value" >> "$MOCK_DIR/writes"
+    case "$vcp" in
+      $(( 0x60 )))
+        case "$value" in 5) MAIN=0 ;; 6) MAIN=1 ;; 15) MAIN=16 ;; esac
+        LEFT=$MAIN ;;
+      $(( 0xE2 )))
+        # A layout change re-adds the monitor under new tagIDs.
+        case "$value" in
+          0) LAYOUT=$(( LASTPIP ? 0x390E : 0x3900 )); MAIN=$LEFT; TAG=$(( TAG + 1 )) ;;
+          1) if [ "$LASTPIP" = 1 ]; then LAYOUT=$(( 0x390F )); else LAYOUT=$(( 0x3901 )); fi
+             LEFT=$MAIN; TAG=$(( TAG + 1 )) ;;
+        esac ;;
+      $(( 0xE3 )))
+        pane=$(( value >> 8 )); src=$(( value & 0xFF ))
+        # A source already showing in the other pane is refused.
+        if [ "$pane" = 0 ] && [ "$src" != "$RIGHT" ]; then LEFT=$src; MAIN=$src
+        elif [ "$pane" = 1 ] && [ "$src" != "$LEFT" ]; then RIGHT=$src; fi ;;
+    esac
+    save
+    echo "OK"
+    ;;
+esac
