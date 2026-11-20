@@ -64,6 +64,7 @@ out: input:  DisplayPort (PC)
 out: layout: single (0x3900)
 out: mode:   personal
 out: work:   pbp
+out: park:   off
 exit 0, end: TAG=20 LAYOUT=0x3900 MAIN=16 LEFT=16 RIGHT=1
 
 ## status work
@@ -73,6 +74,7 @@ out: layout: PBP (0x3901)
 out: panes:  left HDMI 1, right HDMI 2
 out: mode:   work
 out: work:   pbp
+out: park:   off
 exit 0, end: TAG=16 LAYOUT=0x3901 MAIN=0 LEFT=0 RIGHT=1
 
 ## status mixed
@@ -82,6 +84,7 @@ out: layout: PBP (0x3901)
 out: panes:  left DisplayPort, right HDMI 1
 out: mode:   mixed
 out: work:   pbp
+out: park:   off
 exit 0, end: TAG=16 LAYOUT=0x3901 MAIN=16 LEFT=16 RIGHT=0
 
 ## mode mixed

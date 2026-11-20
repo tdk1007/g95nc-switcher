@@ -58,16 +58,52 @@ contains `g95nc.10m.sh`.
 
 ## It's slow
 
-That's expected: **15–20 seconds** per switch. Every layout change makes the monitor re-sync and macOS drop
-and re-add the display (about 10 s), then the script waits for the monitor to answer again and checks the
-result.
+Roughly **8–25 seconds** per switch is expected. Every layout change makes the monitor re-sync and macOS
+drop and re-add the display (4–13 s), then the script talks to the monitor again and checks the result.
+The log has millisecond timestamps and a `done <mode> (N s)` line for each switch.
+
+## "Still switching, try again in a few seconds"
+
+Another switch is still running (only one runs at a time). Wait for its notification and click again.
+
+## Windows didn't come back after Work
+
+- Allow the app that ran the switch (SwiftBar, G9 Toggle, Terminal) under System Settings → Privacy &
+  Security → Accessibility.
+- Windows are saved when you leave Work for Personal or Mixed. Look for `displays restore:` lines in the
+  log: `windows back: moved N` means they were moved.
+- **Bring Mac windows back** in the menu (or `mac/g95nc.sh unpark`) plugs the inputs in and restores again.
+
+## The right half is black after Work
+
+Rarely, the direct cable's pane stays black although every reading is right and macOS sees the display.
+Work ends with a BetterDisplay reinitialize of that connection, which fixes it. If it happens anyway, use
+BetterDisplay's "Reinitialize" (or bind a hotkey to "reinitialize all displays").
+
+## The dock half comes back at a low resolution
+
+A dock (seen with a Dell WD19TB) sometimes hands macOS no EDID for its input, so macOS falls back to a
+generic 1024x768 mode and BetterDisplay lists the display as "Non-PnP". The switcher notices, notifies
+you and saves a snapshot to `~/Library/Logs/g95nc-diag/` (take one by hand with `mac/g95nc.sh diag`).
+Reinitializing the display or replugging the dock usually fixes it, sometimes only after a try or two.
+Don't disconnect a "Non-PnP" input in BetterDisplay: it may only come back with a physical replug.
+
+## "Only 1 of 2 monitor inputs came back"
+
+An input didn't reconnect after being parked (seen when the dock's input had turned "Non-PnP"). Unplug
+and replug the dock, then switch again.
+
+## Don't write 0xF1, 0xE7 or 0xE1
+
+Writing them (for example with `mac/g95nc.sh set`) turned the split into a blue/black top-and-bottom
+arrangement that no DDC read shows. Only turning the monitor off and on fixed it.
 
 ## Cables and ports
 
 | Connection | DDC/CI (commands) | Notes |
 |---|---|---|
 | Mac → USB-C/Thunderbolt to HDMI → monitor | works | carries all commands |
-| Mac → dock → HDMI | usually blocked | fine as a second picture source |
+| Mac → dock → HDMI | usually blocked | fine as a second picture source; a dock's HDMI 2.0 port limits that half to 4K60 with 4:2:2 colour, so the halves can look slightly different and tear at the seam when scrolling |
 | PC → DisplayPort 2.1 | no reply from the PC | the PC doesn't send commands; the Mac does |
 | PC → DisplayPort 1.4 | works from the PC | caps the PC at 120 Hz |
 

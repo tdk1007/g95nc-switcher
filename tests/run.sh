@@ -12,7 +12,8 @@ SCRIPT="${G95NC_UNDER_TEST:-$HERE/../mac/g95nc.sh}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-# Fake sleep and pgrep so runs are instant and never start BetterDisplay.
+# Fake sleep and pgrep so runs are instant and never start BetterDisplay. Parking and the display helper
+# are off (G95NC_PARK=off, G95NC_HELPER=none) so nothing touches the real screens or windows.
 mkdir -p "$WORK/bin" "$WORK/home"
 printf '#!/bin/sh\nexit 0\n' > "$WORK/bin/sleep"
 printf '#!/bin/sh\nexit 0\n' > "$WORK/bin/pgrep"
@@ -61,11 +62,12 @@ run_case() {
   # shellcheck disable=SC2086  # $env is a list of VAR=value words
   env -i PATH="$WORK/bin:/usr/bin:/bin" HOME="$WORK/home" MOCK_DIR="$WORK" \
     BETTERDISPLAYCLI="$HERE/mock-betterdisplaycli" G95NC_LOG="$WORK/log" G95NC_SETTLE=0 G95NC_NOTIFY=0 \
+    G95NC_PARK=off G95NC_HELPER=none \
     $env "$SCRIPT" "$cmd" > "$WORK/out" 2>/dev/null
   rc=$?
   [ -f "$WORK/writes" ] && cat "$WORK/writes"
   sed 's/^/out: /' "$WORK/out"
-  [ "$rc" -ne 0 ] && grep -v '^.\{19\} set ' "$WORK/log" 2>/dev/null | tail -n 1 | cut -c21- | sed 's/^/fail: /'
+  [ "$rc" -ne 0 ] && grep -v '^.\{23\} set ' "$WORK/log" 2>/dev/null | grep -vE '^.{23} (start |done |input reads|panes read back|monitor back|reinitialized)' | tail -n 1 | cut -c25- | sed 's/^/fail: /'
   echo "exit $rc, end: $(tr '\n' ' ' < "$WORK/state" | sed 's/ LASTPIP=[01] $//')"
   echo
 }

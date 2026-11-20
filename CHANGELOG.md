@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.0 (2026-11-20)
+
+- **Parking:** Personal unplugs the Mac's monitor inputs in software (BetterDisplay Pro; or mirror them
+  with `G95NC_PARK=mirror`), Mixed the direct cable, so windows and the cursor stay on the laptop. Work
+  plugs them back in. New commands `park [mixed]` and `unpark`, and a "Bring Mac windows back" menu item.
+- **Windows go back where they were:** a Swift helper (`mac/displays/g95nc-displays.swift`, compiled on
+  first use) saves the screen arrangement and windows before leaving Work and restores them the moment
+  the screens are back, then undoes any window macOS moves. Needs Accessibility permission.
+- **Faster:** waits on macOS re-adding the display instead of BetterDisplay's tag list, polls every 0.5 s,
+  stops waiting after the last pane write as soon as it reads back. Work's windows are typically back
+  about a second after the click (was about 20 s).
+- **More reliable:** one switch at a time (lock); reinitializes the direct cable's connection after Work
+  (a pane sometimes stayed black); parks inputs that reappear right after parking; warns when an input
+  didn't come back after unparking.
+- **Diagnostics:** detects a dock input that came back without an EDID (low resolution, "Non-PnP"),
+  notifies, and saves a snapshot to `~/Library/Logs/g95nc-diag/`; `diag` takes one by hand.
+- Log lines have millisecond timestamps, plus `start`/`done (N s)` per switch.
+- `G9 Toggle.app` gets its own icon (`mac/icon/`).
+- `arduino/`: experimental hardware button box (not working yet).
+
 ## 0.1.0 (2026-10-29)
 
 First public release.

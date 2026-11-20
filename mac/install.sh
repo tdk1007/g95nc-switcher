@@ -97,7 +97,10 @@ run ln -sfn "$PLUGIN" "$PLUGDIR/g95nc.10m.sh"
 echo "Plugin linked into $PLUGDIR"
 
 say "SwiftBar at login"
-if [ ! -f "$AGENT" ]; then
+# Skip if a login agent already starts SwiftBar (e.g. one made by an earlier version of this script).
+if [ ! -f "$AGENT" ] && grep -lq "SwiftBar" "$HOME"/Library/LaunchAgents/*.plist 2>/dev/null; then
+  echo "Already set up (another login agent starts SwiftBar)."
+elif [ ! -f "$AGENT" ]; then
   run mkdir -p "$(dirname "$AGENT")"
   if [ "$DRY" = 1 ]; then
     echo "  would write: $AGENT (opens SwiftBar at login)"
@@ -131,8 +134,23 @@ else
   rm -rf "$APP"
   osacompile -o "$APP" "$TMP/toggle.applescript"
   rm -rf "$TMP"
+  # osacompile gives the default script icon; swap in ours (mac/icon/AppIcon.icns).
+  "$HERE/icon/apply-icon.sh" "$APP" || echo "Couldn't set the app icon (the app still works)."
   echo "Built $APP"
 fi
+
+say "Display helper (parks the Mac's inputs, puts windows back)"
+if [ "$DRY" = 1 ]; then
+  echo "  would build: $HERE/bin/g95nc-displays from displays/g95nc-displays.swift (if missing)"
+elif [ -x "$HERE/bin/g95nc-displays" ] || { mkdir -p "$HERE/bin" && /usr/bin/swiftc -O -o "$HERE/bin/g95nc-displays" "$HERE/displays/g95nc-displays.swift"; }; then
+  echo "Ready: $HERE/bin/g95nc-displays"
+else
+  echo "Couldn't build it (xcode-select --install). Switching still works; parking is skipped."
+fi
+echo "Parking unplugs the Mac's inputs in software and needs BetterDisplay Pro. Without Pro, put"
+echo "G95NC_PARK=mirror (or off) in ~/.config/g95nc.conf."
+echo "To move windows back in Work, allow SwiftBar and G9 Toggle under System Settings > Privacy &"
+echo "Security > Accessibility (macOS asks the first time you switch to Personal)."
 
 say "Starting BetterDisplay and SwiftBar"
 run open -g -a BetterDisplay

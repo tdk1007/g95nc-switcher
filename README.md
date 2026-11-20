@@ -14,7 +14,11 @@ icon in the menu bar with [SwiftBar](https://github.com/swiftbar/SwiftBar).
 | **Mixed** | Split screen: left = DisplayPort (PC), right = HDMI 1 (Mac through the dock) |
 | **Toggle** | Personal → Work, anything else → Personal |
 
-Each switch takes **15–20 seconds**: the monitor re-syncs, and macOS drops and re-adds the display.
+While the Mac isn't on screen, its monitor inputs are **parked** (unplugged in software), so your windows
+and cursor stay on the laptop instead of on screens nobody can see. Back in Work they're plugged in again
+and every window goes back to the exact spot it was in, usually about a second after you click.
+
+A switch takes roughly **8–25 seconds**, mostly the monitor re-syncing and macOS re-adding the display.
 The script reads the result back from the monitor and retries once if it didn't take.
 
 Your wiring can be different. Tell the script which input is which in `~/.config/g95nc.conf`
@@ -29,11 +33,16 @@ Your wiring can be different. Tell the script which input is which in `~/.config
 - **A Mac** with a **direct** cable to the monitor (USB-C/Thunderbolt to HDMI). Docks usually block
   DDC, so a Mac that only reaches the monitor through a dock can't send commands.
 - **BetterDisplay** (app) and **betterdisplaycli**, plus **SwiftBar** for the menu bar.
-  The installer gets all three with Homebrew.
+  The installer gets all three with Homebrew. Parking uses BetterDisplay **Pro**'s soft-unplug; without
+  Pro, set `G95NC_PARK=mirror` (or `off`).
+- **Xcode Command Line Tools** (`xcode-select --install`): a small Swift helper that saves and restores
+  the screen arrangement and windows is compiled on first use.
+- To put windows back, macOS **Accessibility** permission for the app that runs the switch (SwiftBar,
+  G9 Toggle, Terminal). macOS asks the first time you switch to Personal.
 - A PC (or anything) on another input. It doesn't need any software: the Mac does all the switching.
 
-Tested with: firmware 1008.2 and 1009.2, BetterDisplay 4.3.6, an Apple silicon MacBook Pro,
-a Windows PC on DisplayPort. Intel Macs should work (it's all shell scripts) but haven't been tested.
+Tested with: firmware 1008.2 and 1009.2, BetterDisplay 4.3.6, an Apple silicon MacBook Pro (macOS 26),
+a Dell WD19TB dock on HDMI 1, a Windows PC on DisplayPort. Intel Macs haven't been tested.
 
 ## Quick start
 
@@ -77,15 +86,20 @@ Step by step, including uninstall: [docs/SETUP-mac.md](docs/SETUP-mac.md).
 - **Menu bar icon:** laptop = Work, desktop = Personal, split rectangle = Mixed, warning = the monitor
   didn't answer. It refreshes every 10 minutes and after every click.
 - **One click / Spotlight:** `G9 Toggle.app` in `~/Applications` runs Toggle. Drag it to the Dock if you like.
+- **Bring Mac windows back** in the menu (`unpark`) plugs the Mac's inputs back in without switching.
 - **Terminal:**
 
   ```bash
   mac/g95nc.sh status
   ```
 
-  Commands: `toggle`, `work`, `personal`, `mixed`, `status`, `mode`, `config`, `labels`, `tag`,
-  `get <vcp>`, `set <vcp> <value>`. `config` and `labels` (the menu text) don't touch the monitor.
-- **Log:** `~/Library/Logs/g95nc.log`. Failures also show a macOS notification.
+  Commands: `toggle`, `work`, `personal`, `mixed`, `park [mixed]`, `unpark`, `status`, `mode`, `config`,
+  `labels`, `diag`, `tag`, `get <vcp>`, `set <vcp> <value>`. `config` and `labels` (the menu text) don't
+  touch the monitor; `diag` saves a read-only snapshot for troubleshooting.
+- **One at a time:** a second click while a switch is running is ignored ("Still switching").
+- **Log:** `~/Library/Logs/g95nc.log` (millisecond timestamps). Failures also show a macOS notification.
+- **Careful with `set`:** writing `0xF1`, `0xE7` or `0xE1` turned the split into a top/bottom layout that
+  only a monitor power cycle fixed. See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
 ## Configuration
 
@@ -103,7 +117,11 @@ Inputs are `hdmi1`, `hdmi2`, `hdmi3` or `dp`. Start from [mac/g95nc.conf.example
 | `G95NC_WORK_INPUT` | direct | Work input in `single` mode. |
 | `G95NC_PERSONAL_INPUT` | PC | Personal's input. |
 
-Advanced: `G95NC_SETTLE` (seconds after a pane change, default 4), `G95NC_FEATURE` (`ddc` or `ddcAlt`),
+Parking: `G95NC_PARK` (`disconnect`, the default, needs BetterDisplay Pro; `mirror` makes the inputs
+mirror the laptop screen with the public macOS API; `off`), `G95NC_PARK_QUIET` (park once the displays
+have been unchanged this long, default 1.5 s).
+
+Advanced: `G95NC_SETTLE` (seconds between two pane changes, default 4), `G95NC_FEATURE` (`ddc` or `ddcAlt`),
 `G95NC_TAG` (pin a BetterDisplay tagID), `G95NC_NOTIFY=0` (no notifications), `G95NC_LOG`, `G95NC_CONFIG`
 (another config file), `BETTERDISPLAYCLI` (path to the CLI; found in `PATH`, `/usr/local/bin` or
 `/opt/homebrew/bin` otherwise). The menu bar plugin takes `G95NC_SCRIPT` to point at another `g95nc.sh`.
@@ -137,14 +155,15 @@ firmware. The input switch (`0x60`) is standard, but the values differ between m
 
 - [docs/SETUP-mac.md](docs/SETUP-mac.md): install, menu bar, moving the folder, uninstall
 - [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md): the DDC codes, firmware differences, design choices
-- [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md): no reply, PIP memory, cables, timings
+- [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md): no reply, PIP memory, windows, black or blurry halves, cables, timings
 - [windows/README.md](windows/README.md): experimental PC-side probe scripts
 - [CHANGELOG.md](CHANGELOG.md)
 
 ## Development
 
 `tests/run.sh` runs the switcher against a simulated monitor (`tests/mock-betterdisplaycli`) and checks
-every command it would send. It needs no monitor and doesn't start BetterDisplay.
+every command it would send. It needs no monitor, doesn't start BetterDisplay, and runs with parking
+and the display helper off, so it never touches your screens or windows.
 
 ```bash
 tests/run.sh

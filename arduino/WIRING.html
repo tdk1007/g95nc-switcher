@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G95NC Button Wiring</title>
+<style>
+  :root {
+    --bg: #f7f6f2; --card: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --line: #d9d7d0;
+    --v5: #d62828; --scl: #e07a00; --sda: #1f6fd1; --hpd: #1a8f4a; --gnd: #1d1d1f; --btn: #7a3fc2; --nc: #a8a6a0;
+    --box: #f1efe9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161618; --card: #1f1f22; --ink: #ececee; --muted: #9a9aa2; --line: #36363b;
+      --v5: #ff5a5a; --scl: #ffa23a; --sda: #5aa2ff; --hpd: #3fd17d; --gnd: #ececee; --btn: #b78cff; --nc: #5c5c62;
+      --box: #26262a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161618; --card: #1f1f22; --ink: #ececee; --muted: #9a9aa2; --line: #36363b;
+    --v5: #ff5a5a; --scl: #ffa23a; --sda: #5aa2ff; --hpd: #3fd17d; --gnd: #ececee; --btn: #b78cff; --nc: #5c5c62;
+    --box: #26262a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 19px; margin: 36px 0 10px; }
+  p.lede { color: var(--muted); margin: 0 0 20px; max-width: 760px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .scroll { overflow-x: auto; }
+  svg { display: block; width: 100%; min-width: 760px; height: auto; }
+  svg text { fill: var(--ink); font-family: inherit; }
+  svg .muted { fill: var(--muted); }
+  svg .box { fill: var(--box); stroke: var(--ink); stroke-width: 1.5; }
+  svg .w { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  svg .part { fill: var(--card); stroke: var(--ink); stroke-width: 1.5; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+  code { font: 14px ui-monospace, "SF Mono", Menlo, monospace; background: var(--box); padding: 1px 5px; border-radius: 4px; }
+  ol li, ul li { margin: 6px 0; }
+  .warn { border-left: 4px solid var(--scl); padding: 10px 14px; background: var(--card); border-radius: 6px; margin: 14px 0; }
+  .tablewrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+<h1>G95NC button box: wiring</h1>
+<p class="lede">A 5 V Arduino plugs into the monitor's spare <b>HDMI 3</b> port and uses only its DDC pins (the
+monitor's settings channel). Three buttons send the same commands the Mac script sends: <b>Work</b>, <b>Personal</b>
+and <b>Mixed</b>. No video goes over this cable, and the PC and Mac don't need to be on.</p>
+
+<div class="card scroll">
+<svg viewBox="0 55 1040 495" role="img" aria-label="Schematic: HDMI breakout pins 15 SCL, 18 +5V, 16 SDA, 19 HPD and 17 GND wired to Pro Micro D3, VCC, D2, D7 and GND (Nano A5, 5V, A4, D2, GND), with 2.2k pull-ups on SCL and SDA, a 10k resistor on HPD, three buttons on D4 to D6 and an LED on D9">
+  <!-- HDMI breakout -->
+  <rect class="box" x="40" y="110" width="220" height="360" rx="10"/>
+  <text x="150" y="80" text-anchor="middle" font-weight="700" font-size="17">HDMI breakout</text>
+  <text x="150" y="100" text-anchor="middle" class="muted" font-size="13">female, screw terminals</text>
+  <g font-size="15">
+    <text x="60" y="175"><tspan font-weight="700">15</tspan>  SCL</text>
+    <text x="60" y="235"><tspan font-weight="700">18</tspan>  +5V power</text>
+    <text x="60" y="295"><tspan font-weight="700">16</tspan>  SDA</text>
+    <text x="60" y="355"><tspan font-weight="700">19</tspan>  Hot plug detect</text>
+    <text x="60" y="415"><tspan font-weight="700">17</tspan>  DDC ground</text>
+  </g>
+  <text x="60" y="448" class="muted" font-size="12">Pins 1–14: not connected</text>
+  <g fill="var(--ink)">
+    <circle cx="260" cy="170" r="5"/><circle cx="260" cy="230" r="5"/><circle cx="260" cy="290" r="5"/>
+    <circle cx="260" cy="350" r="5"/><circle cx="260" cy="410" r="5"/>
+  </g>
+  <text x="150" y="500" text-anchor="middle" font-size="13">HDMI cable</text>
+  <text x="150" y="518" text-anchor="middle" font-size="13">→ monitor <tspan font-weight="700">HDMI 3</tspan></text>
+  <path class="w" d="M150 470 V485" stroke="var(--muted)" stroke-dasharray="3 4"/>
+
+  <!-- wires HDMI -> Arduino -->
+  <path class="w" stroke="var(--scl)" d="M260 170 H600"/>
+  <path class="w" stroke="var(--v5)" d="M260 230 H600"/>
+  <path class="w" stroke="var(--sda)" d="M260 290 H600"/>
+  <path class="w" stroke="var(--hpd)" d="M260 350 H410 M470 350 H600"/>
+  <path class="w" stroke="var(--gnd)" d="M260 410 H600"/>
+
+  <!-- pull-ups R1 (SCL to 5V), R2 (5V to SDA) -->
+  <g>
+    <path class="w" stroke="var(--ink)" stroke-width="2" d="M380 170 V185 M380 215 V230 M380 230 V245 M380 275 V290"/>
+    <rect class="part" x="373" y="185" width="14" height="30" rx="2"/>
+    <rect class="part" x="373" y="245" width="14" height="30" rx="2"/>
+    <circle cx="380" cy="170" r="5" fill="var(--ink)"/>
+    <circle cx="380" cy="230" r="5" fill="var(--ink)"/>
+    <circle cx="380" cy="290" r="5" fill="var(--ink)"/>
+    <text x="396" y="205" font-size="13" font-weight="700">R1 2.2 kΩ</text>
+    <text x="396" y="265" font-size="13" font-weight="700">R2 2.2 kΩ</text>
+  </g>
+  <!-- R3 on HPD -->
+  <rect class="part" x="410" y="343" width="60" height="14" rx="2"/>
+  <text x="440" y="337" text-anchor="middle" font-size="13" font-weight="700">R3 10 kΩ</text>
+
+  <!-- wire labels -->
+  <g font-size="12" class="muted">
+    <text x="470" y="162">SCL (clock)</text>
+    <text x="470" y="222">+5V</text>
+    <text x="470" y="282">SDA (data)</text>
+    <text x="500" y="342">HPD</text>
+    <text x="470" y="402">GND</text>
+  </g>
+
+  <!-- Arduino -->
+  <rect class="box" x="600" y="110" width="200" height="360" rx="10"/>
+  <text x="700" y="80" text-anchor="middle" font-weight="700" font-size="17">Pro Micro (ATmega32U4)</text>
+  <text x="700" y="100" text-anchor="middle" class="muted" font-size="13">5 V board · grey = Uno / Nano pin</text>
+  <g font-size="15">
+    <text x="614" y="175">D3 SCL</text>
+    <text x="614" y="235">VCC</text>
+    <text x="614" y="295">D2 SDA</text>
+    <text x="614" y="355">D7</text>
+    <text x="614" y="415">GND</text>
+    <text x="786" y="175" text-anchor="end">D4</text>
+    <text x="786" y="235" text-anchor="end">D5</text>
+    <text x="786" y="295" text-anchor="end">D6</text>
+    <text x="786" y="355" text-anchor="end">D9</text>
+    <text x="786" y="415" text-anchor="end">GND</text>
+  </g>
+  <g font-size="12" class="muted">
+    <text x="614" y="192">Nano A5</text>
+    <text x="614" y="252">Nano 5V</text>
+    <text x="614" y="312">Nano A4</text>
+    <text x="614" y="372">Nano D2</text>
+  </g>
+  <g fill="var(--ink)">
+    <circle cx="600" cy="170" r="5"/><circle cx="600" cy="230" r="5"/><circle cx="600" cy="290" r="5"/>
+    <circle cx="600" cy="350" r="5"/><circle cx="600" cy="410" r="5"/>
+    <circle cx="800" cy="170" r="5"/><circle cx="800" cy="230" r="5"/><circle cx="800" cy="290" r="5"/>
+    <circle cx="800" cy="350" r="5"/><circle cx="800" cy="410" r="5"/>
+  </g>
+  <!-- USB -->
+  <rect class="part" x="680" y="470" width="40" height="18" rx="3"/>
+  <text x="700" y="512" text-anchor="middle" font-size="13">USB-A to USB-C cable → monitor's USB-A port</text>
+  <text x="700" y="530" text-anchor="middle" font-size="13" class="muted">(or any 5 V phone charger)</text>
+
+  <!-- buttons: D4/D5/D6 -> switch -> GND bus at x=990 -->
+  <g>
+    <path class="w" stroke="var(--btn)" d="M800 170 H870 M920 170 H990"/>
+    <path class="w" stroke="var(--btn)" d="M800 230 H870 M920 230 H990"/>
+    <path class="w" stroke="var(--btn)" d="M800 290 H870 M920 290 H990"/>
+    <g stroke="var(--ink)" stroke-width="2" fill="var(--card)">
+      <circle cx="873" cy="170" r="4"/><circle cx="917" cy="170" r="4"/>
+      <path d="M868 158 H922 M895 158 V150" fill="none"/>
+      <circle cx="873" cy="230" r="4"/><circle cx="917" cy="230" r="4"/>
+      <path d="M868 218 H922 M895 218 V210" fill="none"/>
+      <circle cx="873" cy="290" r="4"/><circle cx="917" cy="290" r="4"/>
+      <path d="M868 278 H922 M895 278 V270" fill="none"/>
+    </g>
+    <g font-size="13" font-weight="700">
+      <text x="895" y="142" text-anchor="middle">S1 Work</text>
+      <text x="895" y="202" text-anchor="middle">S2 Personal</text>
+      <text x="895" y="262" text-anchor="middle">S3 Mixed</text>
+    </g>
+  </g>
+  <!-- LED: D9 -> R4 -> LED -> GND bus -->
+  <path class="w" stroke="var(--btn)" d="M800 350 H835 M865 350 H905 M935 350 H990"/>
+  <rect class="part" x="835" y="343" width="30" height="14" rx="2"/>
+  <text x="850" y="335" text-anchor="middle" font-size="13" font-weight="700">R4 330 Ω</text>
+  <path d="M905 338 L905 362 L929 350 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+  <path d="M931 337 V363" stroke="var(--ink)" stroke-width="2.5"/>
+  <path d="M916 333 l8 -10 M924 336 l8 -10" stroke="var(--ink)" stroke-width="1.5"/>
+  <text x="920" y="384" text-anchor="middle" font-size="13" font-weight="700">LED</text>
+  <text x="920" y="399" text-anchor="middle" font-size="11" class="muted">long leg toward R4</text>
+  <!-- GND bus -->
+  <path class="w" stroke="var(--gnd)" d="M990 170 V410 H800"/>
+  <g fill="var(--ink)">
+    <circle cx="990" cy="170" r="4"/><circle cx="990" cy="230" r="4"/><circle cx="990" cy="290" r="4"/><circle cx="990" cy="350" r="4"/>
+  </g>
+  <text x="1000" y="290" font-size="12" class="muted" transform="rotate(90 1000 290)" text-anchor="middle">GND</text>
+</svg>
+</div>
+
+<h2>Wire list</h2>
+<div class="card tablewrap">
+<table>
+  <tr><th>From</th><th>To</th><th>Notes</th></tr>
+  <tr><td><span class="sw" style="background:var(--scl)"></span>HDMI <b>15</b> SCL</td><td>Pro Micro <b>D3</b> (Nano <b>A5</b>)</td><td>Plus R1 2.2 kΩ from this wire to +5V</td></tr>
+  <tr><td><span class="sw" style="background:var(--sda)"></span>HDMI <b>16</b> SDA</td><td>Pro Micro <b>D2</b> (Nano <b>A4</b>)</td><td>Plus R2 2.2 kΩ from this wire to +5V</td></tr>
+  <tr><td><span class="sw" style="background:var(--v5)"></span>HDMI <b>18</b> +5V</td><td>Pro Micro <b>VCC</b> (Nano <b>5V</b>)</td><td>Tells the monitor something is plugged in (and powers its EDID chip). Draws under 50 mA.</td></tr>
+  <tr><td><span class="sw" style="background:var(--hpd)"></span>HDMI <b>19</b> HPD</td><td>R3 10 kΩ → Pro Micro <b>D7</b> (Nano <b>D2</b>)</td><td>The monitor pulls this high when it sees the port. Only used for a check; optional.</td></tr>
+  <tr><td><span class="sw" style="background:var(--gnd)"></span>HDMI <b>17</b> DDC ground</td><td>Arduino <b>GND</b></td><td>Required. Without it nothing answers.</td></tr>
+  <tr><td><span class="sw" style="background:var(--btn)"></span>S1 / S2 / S3</td><td>D4 / D5 / D6 and GND</td><td>Work / Personal / Mixed. No resistors: the sketch turns on the pins' built-in pull-ups.</td></tr>
+  <tr><td><span class="sw" style="background:var(--btn)"></span>D9</td><td>R4 330 Ω → LED → GND</td><td>On while switching (15–20 s), one long blink = done, fast blinks = failed</td></tr>
+</table>
+</div>
+<p class="lede" style="margin-top:10px">The sketch picks the HPD pin by board, so the same code runs on both. On the <b>Pro Micro</b>, the power pins run RAW, GND, RST, VCC: use <b>VCC</b>, never RAW. On a <b>Nano</b> the pins are labeled A4, A5, D2…; on an <b>Uno R3</b>, the two pins above AREF marked SDA/SCL are the same as A4/A5.</p>
+
+<h2>Parts</h2>
+<div class="card tablewrap">
+<table>
+  <tr><th>Part</th><th>Qty</th><th>Notes</th></tr>
+  <tr><td>Pro Micro (ATmega32U4) or Uno / Nano (ATmega328P), <b>5 V</b></td><td>1</td><td>A 3.3 V board (ESP32, Pico, Nano 33) needs a level shifter, because HDMI's DDC lines run at 5 V</td></tr>
+  <tr><td>HDMI female breakout board with screw terminals</td><td>1</td><td>Search "HDMI female breakout terminal". Check that its terminals are numbered 1–19.</td></tr>
+  <tr><td>HDMI cable, short</td><td>1</td><td>Any standard cable; only pins 15–19 carry anything</td></tr>
+  <tr><td>2.2 kΩ resistor</td><td>2</td><td>R1, R2 (1.5–2.2 kΩ is the HDMI spec range for the source side)</td></tr>
+  <tr><td>10 kΩ resistor</td><td>1</td><td>R3</td></tr>
+  <tr><td>330 Ω resistor + LED</td><td>1 each</td><td>R4</td></tr>
+  <tr><td>Momentary push buttons</td><td>3</td><td>Any normally-open type</td></tr>
+  <tr><td>USB-A to USB-C cable (data)</td><td>1</td><td>Into the monitor's USB-A port so it powers on with the monitor. The cheap USB-C boards get no power from C-to-C cables, USB-C chargers or MacBook ports.</td></tr>
+</table>
+</div>
+
+<h2>Build it in this order (test before soldering)</h2>
+<ol>
+  <li><b>Breadboard only the five HDMI wires and R1–R3.</b> Skip the buttons and LED for now.</li>
+  <li>Plug the board into the Mac (A-to-C cable, through a USB-A port), open <code>arduino/g95nc_buttons/g95nc_buttons.ino</code> in the Arduino IDE, pick <b>Arduino Leonardo</b> for the Pro Micro (Nano for a Nano), upload it, and open Serial Monitor at <b>115200</b>. If a Pro Micro drops off USB, run <code>arduino/reflash-32u4.sh</code> and tap RST to GND.</li>
+  <li>Type <code>i</code> (scan). You want <b>0x50 EDID</b> and <b>0x37 DDC/CI</b>. Only 0x50 means the wiring is right but the monitor doesn't take settings commands on an input with no video (see the catch below).</li>
+  <li>Type <code>s</code> (status). It should match <code>mac/g95nc.sh status</code>: input, layout (<code>0x3901</code> in the split) and panes.</li>
+  <li>Type <code>w</code>, <code>p</code>, <code>m</code> and watch the monitor switch.</li>
+  <li>Only then add the buttons and LED, and move it into a box.</li>
+</ol>
+
+<div class="warn"><b>The one unknown: does the monitor listen on an input with no video?</b> The Mac proved it takes
+commands on HDMI 2 while that input isn't on screen, but that cable still carries a video signal. This box sends
+none. Step 3 answers it in two minutes. If 0x37 doesn't show up: try the Samsung menu's <b>Auto Source Switch+</b>
+off, and swap to HDMI 1 or 2 briefly to see if the port matters. If the monitor jumps to HDMI 3 when you plug the box in,
+turn Auto Source Switch+ off.</div>
+
+<h2>Safety notes</h2>
+<ul>
+  <li>Never connect anything to pins 1–12 (the video pairs). Leave them open.</li>
+  <li>Pin 18 only goes <i>into</i> the monitor. The monitor doesn't power the Arduino, so it still needs its USB cable.</li>
+  <li>Don't press a button while the Mac script is mid-switch (or the other way round): the monitor gets two sets of commands at once and may end up half-switched. Pressing the mode again fixes it.</li>
+</ul>
+</main>
+</body>
+</html>

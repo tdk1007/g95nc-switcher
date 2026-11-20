@@ -22,8 +22,13 @@ G95NC_PC=dp
 # G95NC_WORK_INPUT=hdmi2     # single mode only; default: the direct cable
 # G95NC_PERSONAL_INPUT=dp    # default: the PC
 
+# Parking: unplug the Mac's inputs in software while the PC is on screen, so windows stay on the laptop.
+# disconnect needs BetterDisplay Pro; mirror uses the public macOS API; off leaves the displays alone.
+# G95NC_PARK=disconnect
+# G95NC_PARK_QUIET=1.5       # park once the displays have been unchanged this long (seconds)
+
 # Advanced.
-# G95NC_SETTLE=4             # seconds to wait after each pane change
+# G95NC_SETTLE=4             # seconds between two pane changes
 # G95NC_FEATURE=ddc          # BetterDisplay DDC method: ddc or ddcAlt
 # G95NC_TAG=                 # pin a BetterDisplay tagID instead of auto-detecting it
 # G95NC_NOTIFY=1             # 0 = no macOS notifications

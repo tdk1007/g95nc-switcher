@@ -1,4 +1,17 @@
 .DS_Store
-dist/
 *.zip
 g95nc.conf
+
+# Built on demand from mac/displays/g95nc-displays.swift
+mac/bin/
+
+# Release zip (attach to a GitHub release instead)
+dist/
+
+# Backups and private working notes
+*.bak-*
+mac.bak-*/
+HANDOFF.md
+
+# Icon design scratch
+mac/icon/concepts/

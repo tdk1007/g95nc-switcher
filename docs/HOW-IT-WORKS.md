@@ -123,7 +123,34 @@ So the script never uses PIP. If the monitor remembers PIP (for example after so
 joystick), Work turns the split off again and tells you to turn on side-by-side once with the joystick
 (PIP/PBP menu → PBP, 2 screens). After that, `0x01` brings side-by-side back.
 
+## Parking and putting windows back
+
+- **Parking:** Personal unplugs both of the Mac's monitor inputs in software (BetterDisplay
+  `--connected=off`), Mixed unplugs the direct cable (it isn't on screen there). macOS then moves windows
+  and the cursor to the laptop. Every switch plugs them back in first, because DDC can't reach an
+  unplugged input. `G95NC_PARK=mirror` makes them mirror the laptop screen instead (public macOS API).
+- **Why the script moves windows itself:** each input gets a new display identity when the layout changes
+  (split vs full screen), so macOS doesn't recognize the returning screen and leaves windows on the laptop.
+  Before leaving Work, the helper (`mac/displays/g95nc-displays.swift`) saves the screen arrangement and
+  every window on the monitor (Accessibility API).
+- **Restoring:** Work starts the helper in the background right after plugging the inputs back in. The
+  moment the saved screens are back (matched by identity, or by size when one comes back under another
+  identity) it restores the arrangement and the windows, while the script is still talking to the
+  monitor. It then watches for a few seconds and undoes any window macOS moves while the monitor settles.
+- **Waiting on macOS, not on tags:** after a layout change the script waits until macOS has dropped and
+  re-added the monitor and things have been still for a second, then looks for the connection that
+  answers DDC. Which inputs get re-added, and whether BetterDisplay hands out new tagIDs, varies.
+- **Late screens:** parking the direct cable can make the dock's input reappear (sometimes as a nameless
+  "Non-PnP" screen). Personal looks once more after parking and parks any G95NC input that showed up.
+- **Checks after Work:** the script reinitializes the direct cable's connection (a pane sometimes stayed
+  black), checks that both inputs are back, and checks the dock's screen got a proper EDID; see
+  [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+
 ## Other notes
+
+- **Stale reads:** `betterdisplaycli` sometimes returns the previous reply, even seconds later. Every read
+  is range-checked against what that code can return and retried.
+- The monitor ignores a pane write that comes less than about **4 s** after the previous one.
 
 - **Capabilities string** reported by the monitor (over DisplayPort 1.4 from Windows):
   `(prot(monitor)type(lcd)model(FALCON)cmds(01 02 03 07 0C E3 F3)vcp(02 04 05 08 10 12 14(05 08 0B 0C) 16 18 1A 52 60(01 03 04 11 12 0F 10) 62 8D FF)mswhql(1)mccs_ver(2.0)asset_eep(32)mpu_ver(01))`.

@@ -36,5 +36,6 @@ echo "Work — $(label work) | bash='$SCRIPT' param1=work terminal=false refresh
 echo "Personal — $(label personal) | bash='$SCRIPT' param1=personal terminal=false refresh=true sfimage=desktopcomputer"
 echo "$(label mixed) | bash='$SCRIPT' param1=mixed terminal=false refresh=true sfimage=rectangle.split.2x1"
 echo "---"
+echo "Bring Mac windows back (unpark) | bash='$SCRIPT' param1=unpark terminal=false refresh=true sfimage=macbook.and.display"
 echo "Status… | bash='$SCRIPT' param1=status terminal=true"
 echo "Open log | bash=/usr/bin/open param1=-e param2='$LOG' terminal=false"
