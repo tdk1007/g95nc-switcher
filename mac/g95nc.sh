@@ -130,6 +130,24 @@ take_lock() {
   [ -n "${G95NC_SWITCH_START:-}" ] || G95NC_SWITCH_START="$(/usr/bin/perl -MTime::HiRes=time -e 'printf "%.3f", time')"
   export G95NC_SWITCH_START
   log "start $1 (pid $$)"
+  wake_displays
+}
+
+# The Mac's screens asleep (idle, or the lock screen turned them off): DDC gets no reply and BetterDisplay's
+# reconnect fails, so a switch started remotely (or by a script) would fail. Wake them, and keep them awake
+# while this switch runs: the lock screen turns them off again after ~25 s whatever caffeinate says, so
+# declare user activity every few seconds. Nothing happens when the screens are already on.
+wake_displays() {
+  local i
+  build_helper || return 0
+  "$HELPER" list 2>/dev/null | grep -q 'built-in.*inactive' || return 0
+  log "the Mac's screens are asleep; waking them for this switch"
+  ( while kill -0 $$ 2>/dev/null; do caffeinate -u -t 3 >/dev/null 2>&1; sleep 2; done ) &
+  for i in $(seq 1 10); do
+    sleep 0.5
+    "$HELPER" list 2>/dev/null | grep -q 'built-in.*inactive' || return 0
+  done
+  log "screens still asleep after 5 s; trying anyway"
 }
 
 # Seconds since the switch started, for the "done" line.
@@ -537,16 +555,31 @@ park() {
 
 # Give every parked input back to macOS. Sets JUST_UNPARKED so find_tag waits for the monitor to answer.
 unpark() {
-  local method u bad=""
+  local method u still="" i state
   [ -s "$PARKED" ] || return 0
   method="$(head -n 1 "$PARKED" | awk '{print $1}')"
   if [ "$method" = mirror ]; then
     helper park
   else
-    for u in $(tail -n +2 "$PARKED"); do
-      "$CLI" set --UUID="$u" --connected=on >/dev/null 2>&1 || bad=1
+    for u in $(tail -n +2 "$PARKED"); do "$CLI" set --UUID="$u" --connected=on >/dev/null 2>&1; done
+    # Check they're really back before forgetting them: with the Mac's screens asleep the reconnect can
+    # fail without an error (2026-11-20), and a lost park record leaves the inputs unplugged for good.
+    # "off" = still unplugged; anything else (on, or an identity BetterDisplay no longer knows) counts as done.
+    for i in 1 2 3 4 5 6; do
+      still=""
+      for u in $(tail -n +2 "$PARKED"); do
+        state="$("$CLI" get --UUID="$u" --connected 2>/dev/null | tail -n 1)"
+        [ "$state" = off ] && still="$still $u"
+      done
+      [ -z "$still" ] && break
+      [ "$i" = 3 ] && { log "inputs still unplugged:$still; reconnecting all displays"; "$CLI" set --connectAllDisplays >/dev/null 2>&1; }
+      sleep 0.5
     done
-    [ -n "$bad" ] && { log "reconnect by UUID failed, reconnecting all displays"; "$CLI" set --connectAllDisplays >/dev/null 2>&1; }
+    if [ -n "$still" ]; then
+      # shellcheck disable=SC2086  # one UUID per word
+      { head -n 1 "$PARKED"; printf '%s\n' $still; } > "$PARKED.tmp" && mv "$PARKED.tmp" "$PARKED"
+      fail "Couldn't plug the Mac's monitor inputs back in (were the screens asleep?). Try again, or BetterDisplay > Connect all displays."
+    fi
   fi
   UNPARKED_COUNT=$(( $(wc -l < "$PARKED") - 1 ))
   rm -f "$PARKED"

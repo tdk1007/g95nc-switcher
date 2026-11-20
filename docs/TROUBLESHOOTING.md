@@ -88,6 +88,12 @@ you and saves a snapshot to `~/Library/Logs/g95nc-diag/` (take one by hand with 
 Reinitializing the display or replugging the dock usually fixes it, sometimes only after a try or two.
 Don't disconnect a "Non-PnP" input in BetterDisplay: it may only come back with a physical replug.
 
+## "Couldn't plug the Mac's monitor inputs back in"
+
+BetterDisplay couldn't reconnect an input that was parked. Seen when the Mac's screens were asleep. The
+script keeps the input in its park record, so clicking again retries. If it keeps failing, use
+BetterDisplay → Connect all displays, or unplug and replug the cable or dock.
+
 ## "Only 1 of 2 monitor inputs came back"
 
 An input didn't reconnect after being parked (seen when the dock's input had turned "Non-PnP"). Unplug

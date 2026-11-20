@@ -11,6 +11,11 @@
 - **Faster:** waits on macOS re-adding the display instead of BetterDisplay's tag list, polls every 0.5 s,
   stops waiting after the last pane write as soon as it reads back. Work's windows are typically back
   about a second after the click (was about 20 s).
+- **Works with the Mac's screens asleep or locked:** a switch wakes them first and keeps them awake while
+  it runs (DDC gets no reply from a sleeping Mac).
+- **Unpark checks the inputs really came back** before forgetting them; if one is still unplugged it
+  tries "connect all displays", then stops with a message and keeps the record (before, a silent failure
+  left the inputs unplugged with no record).
 - **More reliable:** one switch at a time (lock); reinitializes the direct cable's connection after Work
   (a pane sometimes stayed black); parks inputs that reappear right after parking; warns when an input
   didn't come back after unparking.
