@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0 (unreleased)
+
+A native Mac app replaces the script and the SwiftBar menu. The script is still in `mac/`.
+
+- **Menu bar app** with a Settings window: which computer is on which input, your own modes, scenes
+  (a mode plus a Shortcut, an app or a command), a system-wide toggle shortcut, Open at login.
+- **`g9` command-line tool** inside the app, with the same commands and a simulated monitor (`--mock`).
+- **Automatic switching** (off by default) when the Mac or the PC wakes or starts, with a countdown you can
+  cancel.
+- **Safe by default:** it won't switch until you've set what's plugged in where, never writes to a monitor
+  of another model or when two of these monitors are connected, and refuses the codes known to glitch this
+  one.
+- **`g95nc://` links are off by default**, and a link to a scene always asks first.
+- **Diagnostics for bug reports** leave out serial numbers, full display ids, web addresses and names.
+- **Experimental:** talking to the monitor through macOS directly, without BetterDisplay.
+- Fixed in the script too: "connect all displays" used a BetterDisplay command that fails.
+
 ## 0.2.0 (2026-11-20)
 
 - **Parking:** Personal unplugs the Mac's monitor inputs in software (BetterDisplay Pro; or mirror them
@@ -27,7 +44,7 @@
 
 ## 0.1.0 (2026-10-29)
 
-First public release.
+First version.
 
 - `mac/g95nc.sh`: Work (Mac, side-by-side split or full screen), Personal (PC full screen), Mixed
   (PC left, Mac right) and Toggle for the Samsung Odyssey Neo G9 57" (G95NC) over DDC/CI, through

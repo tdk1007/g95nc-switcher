@@ -1,0 +1,28 @@
+name: Something went wrong
+description: A switch failed, a screen didn't come back, or the app misbehaved
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Screens missing right now? See [My screens didn't come back](https://github.com/tdk1007/g95nc-switcher#my-screens-didnt-come-back) first.
+  - type: input
+    id: monitor
+    attributes: { label: Monitor model and firmware, placeholder: "G95NC, 1009.2" }
+    validations: { required: true }
+  - type: input
+    id: mac
+    attributes: { label: Mac, macOS and BetterDisplay version, placeholder: "M2 Pro MacBook Pro, macOS 26.4, BetterDisplay 5.3.3 Pro" }
+    validations: { required: true }
+  - type: textarea
+    id: cables
+    attributes: { label: What's plugged into each monitor input, placeholder: "HDMI 1: Mac through a dock (which one?)\nHDMI 2: Mac, direct cable\nDisplayPort: PC" }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What you did, what you expected, and what you saw }
+    validations: { required: true }
+  - type: textarea
+    id: diag
+    attributes:
+      label: Diagnostics
+      description: "Menu > Status… > Save diagnostics snapshot, then drag in the newest file from ~/Library/Logs/g95nc-diag. Serial numbers and names are removed, but read it before posting. Don't paste the raw log: it isn't cleaned."

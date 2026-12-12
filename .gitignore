@@ -15,3 +15,8 @@ HANDOFF.md
 
 # Icon design scratch
 mac/icon/concepts/
+
+# Native app (SwiftPM) build output
+app/.build/
+app/.swiftpm/
+app/dist/

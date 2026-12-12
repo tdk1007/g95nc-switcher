@@ -572,7 +572,7 @@ unpark() {
         [ "$state" = off ] && still="$still $u"
       done
       [ -z "$still" ] && break
-      [ "$i" = 3 ] && { log "inputs still unplugged:$still; reconnecting all displays"; "$CLI" set --connectAllDisplays >/dev/null 2>&1; }
+      [ "$i" = 3 ] && { log "inputs still unplugged:$still; reconnecting all displays"; "$CLI" perform --connectAllDisplays >/dev/null 2>&1; }
       sleep 0.5
     done
     if [ -n "$still" ]; then

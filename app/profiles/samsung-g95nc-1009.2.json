@@ -1,0 +1,67 @@
+{
+  "id": "samsung-g95nc-1009.2",
+  "name": "Samsung Odyssey Neo G9 57\" (G95NC / LS57CG95x)",
+  "firmware": "1009.2",
+  "match": { "nameContains": ["G95NC"] },
+  "edid": { "vendor": 19501, "minWidth": 1920 },
+  "vcp": { "input": "0x60", "layout": "0xE2", "panes": "0xE3" },
+  "inputs": {
+    "hdmi1": { "label": "HDMI 1", "write": "0x05", "reads": ["0x05", "0x11"], "pane": "0x00" },
+    "hdmi2": { "label": "HDMI 2", "write": "0x06", "reads": ["0x06", "0x12"], "pane": "0x01" },
+    "hdmi3": { "label": "HDMI 3", "reads": [], "pane": "0x02" },
+    "dp":    { "label": "DisplayPort", "write": "0x0F", "reads": ["0x0F"], "pane": "0x10" }
+  },
+  "layout": {
+    "off": "0x00",
+    "split": "0x01",
+    "readMask": "0xFF00",
+    "readExpect": "0x3900",
+    "splitRange": ["0x01", "0x09"],
+    "pip": ["0x390F"],
+    "names": {
+      "0x3900": "full screen (last split: side by side)",
+      "0x390E": "full screen (last split: PIP)",
+      "0x3901": "side by side (PBP, 2 panes)",
+      "0x390F": "picture-in-picture (PIP)"
+    }
+  },
+  "panes": { "encoding": "samsung-e3", "left": 0, "right": 1 },
+  "timing": {
+    "paneSettle": 4,
+    "readTries": 4,
+    "readRetryDelay": 1,
+    "pollInterval": 0.5,
+    "reacquireTimeout": 20,
+    "inputPollTries": 24,
+    "layoutOff": { "dropWithin": 6, "backWithin": 10 },
+    "layoutOn": { "dropWithin": 15, "backWithin": 45 },
+    "displayQuiet": 1,
+    "unparkVerifyTries": 6,
+    "afterReinitialize": { "quiet": 1, "max": 4 },
+    "layoutProbe": { "after": 1, "every": 1, "matches": 2, "finish": true }
+  },
+  "quirks": {
+    "staleReads": true,
+    "inputReadsLeftPaneInSplit": true,
+    "splitKeepsMainOnLeft": true,
+    "refusesSourceShownInOtherPane": true,
+    "splitRecallsLastLayout": true,
+    "pipBlocksSplit": true,
+    "reinitializeDirectAfterSplit": true,
+    "layoutChangeReaddsDisplays": true
+  },
+  "safety": {
+    "neverWrite": ["0xF1", "0xE7", "0xE1"],
+    "confirmWrite": [
+      { "vcp": "0xE2", "value": "0x10", "why": "PIP: once used, the split command brings PIP back until PBP is turned on once with the joystick" }
+    ]
+  },
+  "notes": [
+    "0x60 writes 0x05/0x06/0x0F; reads on 1009.2 come back 0x11/0x12/0x0F (0x05/0x06 on 1008.2). In a split it reads the left pane.",
+    "E2 write 0x01 turns on the LAST-USED split layout; 0x03 and 0x07 are ignored from full screen, so 0x01 is the only way in.",
+    "E3 write (pane << 8) | source; read (left source << 8) | right source.",
+    "A pane write less than ~4 s after the previous one is ignored.",
+    "Every layout change makes macOS drop and re-add the monitor; which inputs come back, and whether IDs change, varies.",
+    "F1, E7 and E1 writes turned the screen into a top/bottom split that only a power cycle fixed."
+  ]
+}

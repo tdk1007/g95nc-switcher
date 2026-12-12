@@ -1,0 +1,46 @@
+{
+  "id": "samsung-g95nc-1008.2",
+  "name": "Samsung Odyssey Neo G9 57\" (G95NC / LS57CG95x)",
+  "firmware": "1008.2",
+  "match": { "nameContains": ["G95NC"] },
+  "edid": { "vendor": 19501, "minWidth": 1920 },
+  "vcp": { "input": "0x60" },
+  "inputs": {
+    "hdmi1": { "label": "HDMI 1", "write": "0x05", "reads": ["0x05"] },
+    "hdmi2": { "label": "HDMI 2", "write": "0x06", "reads": ["0x06"] },
+    "hdmi3": { "label": "HDMI 3", "reads": [] },
+    "dp":    { "label": "DisplayPort", "write": "0x0F", "reads": ["0x0F"] }
+  },
+  "timing": {
+    "paneSettle": 4,
+    "readTries": 4,
+    "readRetryDelay": 1,
+    "pollInterval": 0.5,
+    "reacquireTimeout": 20,
+    "inputPollTries": 24,
+    "layoutOff": { "dropWithin": 6, "backWithin": 10 },
+    "layoutOn": { "dropWithin": 15, "backWithin": 45 },
+    "displayQuiet": 1,
+    "unparkVerifyTries": 6,
+    "afterReinitialize": { "quiet": 1, "max": 4 }
+  },
+  "quirks": {
+    "staleReads": true,
+    "inputReadsLeftPaneInSplit": false,
+    "splitKeepsMainOnLeft": false,
+    "refusesSourceShownInOtherPane": false,
+    "splitRecallsLastLayout": false,
+    "pipBlocksSplit": false,
+    "reinitializeDirectAfterSplit": false,
+    "layoutChangeReaddsDisplays": false
+  },
+  "safety": {
+    "neverWrite": ["0xF1", "0xE7", "0xE1"],
+    "confirmWrite": []
+  },
+  "notes": [
+    "Split screen (E2/E3) is rejected as unsupported on 1008.2 and writes are ignored; only full-screen input switching works.",
+    "0x60 writes 0x05 HDMI 1, 0x06 HDMI 2, 0x0F DisplayPort; reads come back the same codes. 0x12 is ignored.",
+    "Update to 1009.2 for the split; see docs/HOW-IT-WORKS.md#firmware."
+  ]
+}

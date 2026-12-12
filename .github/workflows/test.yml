@@ -1,0 +1,22 @@
+name: Tests
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: App tests (simulated monitor)
+        run: swift test
+        working-directory: app
+      - name: Script tests (simulated monitor)
+        run: tests/run.sh
+      - name: Lint scripts
+        run: |
+          command -v shellcheck || brew install shellcheck
+          shellcheck mac/*.sh mac/icon/*.sh mac/swiftbar/*.sh tests/*.sh app/scripts/*.sh
+      - name: Build the release zip
+        run: G95NC_RELEASE=1 app/scripts/bundle.sh

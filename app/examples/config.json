@@ -1,0 +1,46 @@
+{
+  "profile": "samsung-g95nc-1009.2",
+  "transport": "betterdisplay",
+  "wiring": { "direct": "hdmi2", "dock": "hdmi1", "pc": "dp" },
+  "modes": {
+    "work":     { "layout": "split", "left": "hdmi1", "right": "hdmi2" },
+    "personal": { "layout": "single", "input": "dp" },
+    "mixed":    { "layout": "split", "left": "dp", "right": "hdmi1" }
+  },
+  "toggle": ["work", "personal"],
+  "parking": { "method": "disconnect", "quiet": 1.5 },
+  "scenes": [
+    {
+      "name": "game",
+      "label": "Game time",
+      "mode": "personal",
+      "actions": [
+        { "shortcut": "Desk lights: game", "when": "before" },
+        { "open": "steam://open/bigpicture" }
+      ]
+    },
+    {
+      "name": "desk",
+      "label": "Work day",
+      "mode": "work",
+      "actions": [ { "shell": "open -a Slack" } ]
+    }
+  ],
+  "auto": {
+    "enabled": false,
+    "countdown": 5,
+    "manualCooldown": 10,
+    "debounce": 60,
+    "macInUseSeconds": 60,
+    "skipDuringCalls": true,
+    "rules": [
+      { "trigger": "mac.wake", "action": "switch work", "onlyFrom": ["personal"], "between": ["07:00", "19:00"], "weekdays": [1, 2, 3, 4, 5] },
+      { "trigger": "pc.wake", "action": "switch personal", "between": ["17:00", "02:00"] },
+      { "trigger": "pc.boot", "action": "switch personal" },
+      { "trigger": "pc.online", "action": "switch personal", "enabled": false }
+    ],
+    "presence": [ { "name": "pc", "host": "my-pc.local", "interval": 10, "upAfter": 2, "downAfter": 3 } ]
+  },
+  "notifications": true,
+  "events": { "webhook": null }
+}
