@@ -13,7 +13,7 @@ enum MenuBarIcon {
         let height = NSStatusBar.system.thickness
         var out = sym
         if let ink = inkRows(sym) {
-            let y = (height - (ink.top - ink.bottom)) / 2 - ink.bottom
+            let y: CGFloat = (height - CGFloat(ink.top - ink.bottom)) / 2 - CGFloat(ink.bottom)
             out = NSImage(size: NSSize(width: sym.size.width, height: height), flipped: false) { _ in
                 sym.draw(in: NSRect(x: 0, y: y, width: sym.size.width, height: sym.size.height))
                 return true
